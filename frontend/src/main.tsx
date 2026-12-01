@@ -6,6 +6,7 @@ import { MotionConfig } from 'framer-motion';
 import '@fontsource-variable/dm-sans';
 import '@fontsource-variable/manrope';
 import './styles.css';
+import './planning.css';
 import './refinements.css';
 import App from './App';
 import { AuthProvider } from './lib/context';

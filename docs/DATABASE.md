@@ -10,6 +10,10 @@
 
 **Transaction**: userId, bucketId, type (`expense`), description, positive integer amount, transactionDate (UTC), optional notes, optional UUID requestId, timestamps. Indexes: `userId + transactionDate`, `userId + bucketId + transactionDate`, and a partial unique `userId + requestId` index for idempotency.
 
+**MonthlyIncome**: userId, monthKey, amount and reserve in integer minor units, timestamps. Unique `userId + monthKey` index. Zero income is valid and is distinct from a missing income record. Saving November never overwrites October.
+
+**PurchasePlan**: userId, monthKey, product name, price, savedAmount, targetMonth, flexibleBucketIds and timestamps. Unique `userId + monthKey` index allows one focus purchase per monthly scenario. Goal records do not claim money has moved or saved itself. Historical scenarios do not share or automatically accumulate savings. Forecast results are derived when requested rather than stored as stale totals.
+
 ## Aggregation and ownership
 
 Every query includes the authenticated user’s MongoDB ID. Cross-account lookups return 404. Bucket existence and ownership are validated before creating or moving an expense or assigning a budget. No totals are stored on buckets. Spending is derived with `$match` and `$group` pipelines scoped by user, bucket and timezone-aware month boundaries.

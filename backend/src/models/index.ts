@@ -87,3 +87,31 @@ const budgetAlertSchema = new Schema(
 );
 budgetAlertSchema.index({ userId: 1, monthKey: 1, scope: 1, budget: 1 }, { unique: true });
 export const BudgetAlert = mongoose.model('BudgetAlert', budgetAlertSchema);
+
+const incomeSchema = new Schema(
+  {
+    userId: { type: objectId, ref: 'User', required: true },
+    monthKey: { type: String, required: true },
+    amount: minorAmount,
+    reserve: minorAmount,
+  },
+  { timestamps: true },
+);
+incomeSchema.index({ userId: 1, monthKey: 1 }, { unique: true });
+export const MonthlyIncome = mongoose.model('MonthlyIncome', incomeSchema);
+
+// One focus purchase per month keeps the same surplus from funding several goals twice.
+const purchasePlanSchema = new Schema(
+  {
+    userId: { type: objectId, ref: 'User', required: true },
+    monthKey: { type: String, required: true },
+    name: { type: String, required: true, maxlength: 100 },
+    price: { ...minorAmount, min: 1 },
+    savedAmount: minorAmount,
+    targetMonth: { type: String, required: true },
+    flexibleBucketIds: [{ type: objectId, ref: 'Bucket' }],
+  },
+  { timestamps: true },
+);
+purchasePlanSchema.index({ userId: 1, monthKey: 1 }, { unique: true });
+export const PurchasePlan = mongoose.model('PurchasePlan', purchasePlanSchema);

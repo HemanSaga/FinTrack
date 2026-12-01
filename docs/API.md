@@ -55,6 +55,21 @@ List query: `month`, `bucketId`, `search`, `from`, `to`, `sort`, `page`, `limit`
 
 `requestId` is a UUID. Retrying a creation with the same user and request ID returns the previously created transaction and prevents duplicate expenses, including concurrent requests. A retry must retain the original payload; conflicting amounts, buckets, dates, descriptions or notes return 409 `IDEMPOTENCY_CONFLICT`. New expenses and moves into archived buckets are rejected; corrections to existing archived records are allowed.
 
+## Income and purchase planning
+
+| Method | Path                      | Request / result                                                                                                                                             |
+| ------ | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| GET    | `/planning?month=2026-11` | Owned income/reserve, bucket baselines, historical income summary and the saved focus goal                                                                   |
+| PUT    | `/planning/income`        | `{monthKey, amount, reserve}` saves this month only                                                                                                          |
+| POST   | `/planning/preview`       | `{monthKey, name, price, savedAmount, targetMonth, flexibleBucketIds}` returns the estimate, proposed bucket amounts, gaps, assumptions and savings schedule |
+| PUT    | `/planning/purchase`      | Same body as preview, validates and saves one focus goal for the selected month without changing budgets                                                     |
+
+All amounts are integer minor units, at most 1,000,000,000. Price must be positive, savedAmount cannot exceed price, and the target must be within 60 months including the start month. Flexible bucket IDs must be unique, active and owned by the caller. No income record returns 422 for an estimate. Saved zero income is valid and produces a funding shortfall rather than a division error. Archived buckets with existing spending or budgets remain protected in the expense baseline.
+
+The proposed expense amounts can be reviewed and applied through the existing `PUT /budgets` endpoint. Only active buckets and the selected month are submitted. Saving a purchase goal never implicitly assigns budgets.
+
+Quick expense parsing runs entirely in the client. There is no message-upload endpoint. Reviewed values use the normal transaction creation endpoint and its validation and replay protection.
+
 ## Analytics
 
 | Method | Path                                           | Result                                                                                      |

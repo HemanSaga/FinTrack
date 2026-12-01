@@ -12,6 +12,7 @@ const BucketDetails = lazy(() => import('./pages/BucketDetails'));
 const Transactions = lazy(() => import('./pages/Transactions'));
 const Reports = lazy(() => import('./pages/Reports'));
 const Settings = lazy(() => import('./pages/Settings'));
+const PurchasePlanner = lazy(() => import('./pages/PurchasePlanner'));
 function Protected() {
   const { user, loading, error, retry } = useAuth();
   if (loading) return <Loading />;
@@ -36,6 +37,7 @@ export default function App() {
           <Route path="buckets/:id" element={<BucketDetails />} />
           <Route path="transactions" element={<Transactions />} />
           <Route path="reports" element={<Reports />} />
+          <Route path="purchase-planner" element={<PurchasePlanner />} />
           <Route path="settings" element={<Settings />} />
           <Route
             path="*"

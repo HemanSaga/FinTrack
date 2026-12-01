@@ -19,6 +19,7 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
+  Target,
 } from 'lucide-react';
 import { Brand, Button, Modal, BucketIcon, Status, useToast } from './ui';
 import { useAuth, useMonth } from '../lib/context';
@@ -29,6 +30,7 @@ const links = [
   { to: '/', label: 'Overview', icon: LayoutGrid },
   { to: '/add-expense', label: 'Add expense', icon: Plus },
   { to: '/buckets', label: 'My buckets', icon: Shapes },
+  { to: '/purchase-planner', label: 'Purchase planner', icon: Target },
   { to: '/transactions', label: 'Transactions', icon: ArrowLeftRight },
   { to: '/reports', label: 'Monthly reports', icon: ChartNoAxesCombined },
 ];

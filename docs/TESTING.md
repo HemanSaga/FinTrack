@@ -70,6 +70,12 @@ This is a temporary compatibility pin. Revisit it before [Ubuntu 22.04 runner re
 
 ## Verified result
 
+On November 30, 2026, the income, purchase-planning and quick-entry extension passed 49 automated checks: the original 32 finance/API tests, 9 planning integration tests and 8 message-parser tests. New checks cover missing/zero income, month and account isolation, persistence, protected expense floors, exact savings arithmetic, impossible targets, history fallbacks, explicit zero budgets, invalid horizons, foreign/archived buckets, and partial final contributions. Parser cases include bank balances, references, currencies, invalid dates, malformed/negative amounts, credits, refunds and OTPs.
+
+The planner uses a fixed-income scenario and does not claim forecast accuracy. The message parser supports a limited set of formats and always requires review before saving.
+
+Browser checks verified decimal income normalization, saved goal reload, reviewed budget application, message prefilling, repeated message-reference protection and credit-message rejection. The planner fits 375, 768, 1024 and 1440 px widths and an 844 × 390 landscape viewport. Quick entry fits desktop and 375 px mobile layouts. Reduced motion was enabled, and the checks captured no JavaScript page errors. The full production build passed with the existing non-fatal bundle and dependency annotation notices.
+
 On November 10, 2026, all 32 MongoDB integration tests passed. Both workspaces passed TypeScript checks and the production build. The build reports non-fatal dependency annotation and chunk-size notices; charts and the 3D renderer are split into separate chunks, with the renderer loaded on demand. GitHub Actions is configured to repeat these checks with Node 22 and a MongoDB 8 service.
 
 Screenshots use a clearly labeled demo account with sample data, including records created during browser testing:

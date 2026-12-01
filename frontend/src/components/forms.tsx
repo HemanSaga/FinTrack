@@ -8,6 +8,7 @@ import { useBuckets, useFinanceMutation, send, message } from '../lib/api';
 import { today, money, monthTitle } from '../lib/format';
 import { Button, FormError, bucketIcons, useToast } from './ui';
 import type { Bucket, Transaction } from '../lib/types';
+import type { ExpenseDraft } from '../lib/expense-parser';
 
 const decimal = z
   .string()
@@ -28,19 +29,21 @@ export function ExpenseForm({
   transaction,
   onSaved,
   initialBucketId,
+  initialDraft,
 }: {
   transaction?: Transaction;
   onSaved?: () => void;
   initialBucketId?: string;
+  initialDraft?: ExpenseDraft;
 }) {
   const { user } = useAuth();
   const notify = useToast();
-  const requestId = useRef(crypto.randomUUID());
+  const requestId = useRef<string>(initialDraft?.requestId || crypto.randomUUID());
   const defaults = {
-    description: transaction?.description || '',
-    amount: transaction ? String(transaction.amount / 100) : '',
-    bucketId: transaction?.bucket.id || initialBucketId || '',
-    date: transaction?.dateKey || today(user?.timezone),
+    description: transaction?.description || initialDraft?.description || '',
+    amount: transaction ? String(transaction.amount / 100) : initialDraft?.amount || '',
+    bucketId: transaction?.bucket.id || initialDraft?.bucketId || initialBucketId || '',
+    date: transaction?.dateKey ?? initialDraft?.date ?? today(user?.timezone),
     notes: transaction?.notes || '',
   };
   const {
@@ -74,7 +77,14 @@ export function ExpenseForm({
           : 'Expense recorded. A little more clarity.',
       );
       requestId.current = crypto.randomUUID();
-      if (!transaction) reset({ ...defaults, bucketId: values.bucketId, date: values.date });
+      if (!transaction)
+        reset({
+          description: '',
+          amount: '',
+          notes: '',
+          bucketId: values.bucketId,
+          date: values.date,
+        });
       onSaved?.();
     } catch {
       /* The mutation error is displayed below. */

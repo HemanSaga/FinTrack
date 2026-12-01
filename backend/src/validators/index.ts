@@ -135,3 +135,34 @@ export type CreateTransaction = z.infer<typeof createTransactionSchema>;
 export type UpdateTransaction = z.infer<typeof updateTransactionSchema>;
 export type CreateBucket = z.infer<typeof createBucketSchema>;
 export type UpdateBucket = z.infer<typeof updateBucketSchema>;
+
+export const incomeSchema = z
+  .object({
+    monthKey: monthSchema,
+    amount: amountSchema,
+    reserve: amountSchema,
+  })
+  .strict();
+export const purchasePlanSchema = z
+  .object({
+    monthKey: monthSchema,
+    name: z.string().trim().min(2).max(100),
+    price: amountSchema.refine((v) => v > 0, 'Enter a price greater than zero.'),
+    savedAmount: amountSchema,
+    targetMonth: monthSchema,
+    flexibleBucketIds: z.array(idSchema).max(200),
+  })
+  .strict()
+  .refine((v) => v.savedAmount <= v.price, 'Saved money cannot exceed the product price.')
+  .refine((v) => {
+    const index = (s: string) => Number(s.slice(0, 4)) * 12 + Number(s.slice(5));
+    const difference = index(v.targetMonth) - index(v.monthKey);
+    return difference >= 0 && difference < 60;
+  }, 'Choose a target from the selected month through the next 59 months.')
+  .refine(
+    (v) =>
+      new Set(v.flexibleBucketIds.map((id) => id.toLowerCase())).size ===
+      v.flexibleBucketIds.length,
+    'Choose each flexible bucket only once.',
+  );
+export type PurchasePlanInput = z.infer<typeof purchasePlanSchema>;

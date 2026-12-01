@@ -1,4 +1,5 @@
 import { Link, useSearchParams } from 'react-router-dom';
+import { useState } from 'react';
 import { ArrowRight, NotebookPen, Sprout } from 'lucide-react';
 import { PageHeader } from '../components/layout';
 import { ExpenseForm } from '../components/forms';
@@ -6,10 +7,14 @@ import { BucketCard } from '../components/finance';
 import { useBuckets } from '../lib/api';
 import { useAuth } from '../lib/context';
 import { today } from '../lib/format';
+import { QuickExpense } from '../components/QuickExpense';
+import type { ExpenseDraft } from '../lib/expense-parser';
 
 export default function AddExpense() {
   const { user } = useAuth();
   const [params] = useSearchParams();
+  const [draft, setDraft] = useState<ExpenseDraft>();
+  const [draftKey, setDraftKey] = useState(0);
   const { data: buckets } = useBuckets(today(user?.timezone).slice(0, 7));
   return (
     <>
@@ -29,7 +34,18 @@ export default function AddExpense() {
               <p>Just a few details, then back to your day.</p>
             </div>
           </div>
-          <ExpenseForm initialBucketId={params.get('bucket') || undefined} />
+          <QuickExpense key={`quick-${draftKey}`} buckets={buckets || []} onDraft={setDraft} />
+          <ExpenseForm
+            key={draft ? JSON.stringify(draft) : draftKey}
+            initialDraft={draft}
+            initialBucketId={params.get('bucket') || undefined}
+            onSaved={() => {
+              if (draft) {
+                setDraft(undefined);
+                setDraftKey((k) => k + 1);
+              }
+            }}
+          />
         </section>
         <aside className="expense-aside">
           <div className="section-heading">

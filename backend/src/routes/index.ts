@@ -3,6 +3,7 @@ import rateLimit from 'express-rate-limit';
 import { authenticate } from '../middleware/security.js';
 import * as auth from '../controllers/auth.js';
 import * as finance from '../controllers/finance.js';
+import * as planning from '../controllers/planning.js';
 import { env } from '../config/env.js';
 
 export const api = Router();
@@ -38,6 +39,10 @@ api.get('/auth/me', auth.me);
 api.post('/auth/logout', auth.signOut);
 api.patch('/auth/profile', auth.profile);
 api.patch('/auth/change-password', authLimiter, auth.password);
+api.get('/planning', planning.getPlanning);
+api.put('/planning/income', planning.saveIncome);
+api.post('/planning/preview', planning.preview);
+api.put('/planning/purchase', planning.savePurchase);
 api.get('/buckets', finance.buckets);
 api.post('/buckets', finance.createBucket);
 api.get('/buckets/:id', finance.bucket);

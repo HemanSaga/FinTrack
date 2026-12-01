@@ -26,6 +26,9 @@ Default local database: `mongodb://127.0.0.1:27017/fintrack`. To change it, copy
 - Expense creation, editing, moving between buckets, deletion with confirmation, and duplicate-submit protection.
 - Eleven default buckets; custom buckets with icon/color selection; archiving and restoration.
 - Separate monthly budgets that preserve historical amounts, with an all-bucket planner and a reviewable copy of the previous month's plan.
+- Monthly take-home income and a user-chosen reserve, with an income history summary.
+- Purchase planner: enter a product price, money already saved and a target month. Review the savings schedule, funding gaps and proposed spending reductions in buckets you explicitly mark flexible. Save one focus goal per month and optionally apply the reviewed budgets.
+- Quick expense entry: paste a payment message or type a note such as “coffee 120”, review the extracted amount/date/bucket and save. Parsing runs in the browser and never uploads the original message.
 - Live summary cards, spending distribution, daily and six-month trends, budget comparisons, derived budget warnings and daily spending insights.
 - A month-end spending forecast: a small weekday-aware regression model trained on your own recent history, with a likely range, the chance of going over budget, and "if every day / every week continues like this" comparisons.
 - Budget alert emails to the registered address when the monthly plan or a bucket goes over budget (once per budget, toggle in Settings, SMTP configured via `.env`).
@@ -54,11 +57,11 @@ Tests use a new `fintrack_test_<random-id>` database on local MongoDB for every 
 ```text
 frontend/src/
   components/       Shared controls, forms, charts, shell and 3D scene
-  pages/            Authentication, dashboard, expenses, buckets, reports, settings
+  pages/            Authentication, dashboard, expenses, buckets, purchase planning, reports, settings
   lib/              API hooks, types, account/month state and formatting
 backend/src/
   config/           Environment and database connection
-  models/           User, Bucket, BucketBudget and Transaction schemas
+  models/           User, Bucket, BucketBudget, Transaction, MonthlyIncome and PurchasePlan
   controllers/      HTTP input parsing and service orchestration
   services/         Business rules, ownership, aggregation and demo setup
   routes/           REST routes and rate limits
@@ -79,7 +82,15 @@ Graphify was used to inspect structural relationships before extending the appli
 
 See [Deployment](docs/DEPLOYMENT.md) for Node hosting, MongoDB Atlas, environment variables and the same-origin cookie setup. A Dockerfile is included. The application has been built and tested locally; it has not been deployed to a cloud account.
 
-Further documentation: [Architecture](docs/ARCHITECTURE.md), [API](docs/API.md), [Database](docs/DATABASE.md), [Verification](docs/TESTING.md), [Design system](design-system/fintrack/MASTER.md). GitHub Actions runs type checks, all 32 MongoDB integration tests and the production build on pushes and pull requests.
+Further documentation: [Architecture](docs/ARCHITECTURE.md), [API](docs/API.md), [Database](docs/DATABASE.md), [Verification](docs/TESTING.md), [Design system](design-system/fintrack/MASTER.md). GitHub Actions runs type checks, the complete regression suite and the production build on pushes and pull requests.
+
+## Purchase planning and quick entry
+
+Open **Purchase planner** in the sidebar. Save the selected month's income and reserve, then enter a product and target date. Budgets stay unchanged until you review and confirm **Use proposed budgets**. The estimate is a transparent budget calculation, not a prediction of future income, prices or your current bank balance. It assumes future income and spending stay constant. Savings are not transferred automatically, and plans for different months are independent scenarios, not cumulative savings records.
+
+In **Add expense**, paste a single debit/payment message or enter a short note. Check the filled form before saving. Supported dates are ISO (`YYYY-MM-DD`) and numeric day/month/year dates. Credit/refund/OTP messages, ambiguous amounts and different currencies require manual entry. Messages with a transaction reference receive a stable replay key; repeat imports of the same message in the same account do not create another expense. Ordinary quick notes receive new IDs so separate everyday purchases remain possible. The parser supports common formats rather than every bank's message template.
+
+Automatic SMS inbox access is not part of this web application. A future mobile share flow or receipt upload can reduce copying without requiring inbox access. A native Android SMS integration would need appropriate permissions and distribution-policy review. No SMS, bank or third-party AI account is required for these features.
 
 ## Preview
 

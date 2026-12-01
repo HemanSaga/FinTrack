@@ -52,6 +52,13 @@ export default function Dashboard() {
       <DashboardHero data={data} onPlan={() => setPlanning(true)} />
       <GettingStarted data={data} onPlan={() => setPlanning(true)} />
       <SummaryCards data={data} />
+      <Link to="/purchase-planner" className="purchase-dashboard-link">
+        <span>
+          <strong>Something on your wishlist?</strong>
+          <small>Compare it with your income and make a monthly savings plan.</small>
+        </span>
+        <ArrowUpRight size={22} aria-hidden="true" />
+      </Link>
       <SpendingInsights data={data} />
       <ForecastPanel month={month} />
       <div className="dashboard-charts">
