@@ -2,6 +2,8 @@ import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { BucketBudget } from '../models/index.js';
 import * as service from '../services/finance.js';
+import { monthForecast } from '../services/forecast.js';
+import { queueBudgetCheck } from '../services/alerts.js';
 import {
   idSchema,
   monthSchema,
@@ -36,10 +38,10 @@ export async function createBucket(req: Request, res: Response) {
   return ok(res, await service.createBucket(req.account, createBucketSchema.parse(req.body)), 201);
 }
 export async function updateBucket(req: Request, res: Response) {
-  return ok(
-    res,
-    await service.updateBucket(req.account, id(req), updateBucketSchema.parse(req.body)),
-  );
+  const values = updateBucketSchema.parse(req.body);
+  const result = await service.updateBucket(req.account, id(req), values);
+  queueBudgetCheck(req.account, values.monthKey || currentMonth(req.account.timezone));
+  return ok(res, result);
 }
 export async function archiveBucket(req: Request, res: Response) {
   return ok(res, await service.archiveBucket(req.account, id(req)));
@@ -65,11 +67,15 @@ export async function budget(req: Request, res: Response) {
 }
 export async function setBudget(req: Request, res: Response) {
   const values = budgetSchema.parse(req.body);
-  return ok(res, await service.setBudget(req.account, id(req), values.monthKey, values.amount));
+  const result = await service.setBudget(req.account, id(req), values.monthKey, values.amount);
+  queueBudgetCheck(req.account, values.monthKey);
+  return ok(res, result);
 }
 export async function saveBudgetPlan(req: Request, res: Response) {
   const values = budgetPlanSchema.parse(req.body);
-  return ok(res, await service.saveBudgetPlan(req.account, values.monthKey, values.items));
+  const result = await service.saveBudgetPlan(req.account, values.monthKey, values.items);
+  queueBudgetCheck(req.account, values.monthKey);
+  return ok(res, result);
 }
 export async function transactions(req: Request, res: Response) {
   return ok(
@@ -87,17 +93,21 @@ export async function transaction(req: Request, res: Response) {
   );
 }
 export async function createTransaction(req: Request, res: Response) {
-  return ok(
-    res,
-    await service.createTransaction(req.account, createTransactionSchema.parse(req.body)),
-    201,
+  const result = await service.createTransaction(
+    req.account,
+    createTransactionSchema.parse(req.body),
   );
+  queueBudgetCheck(req.account, result.dateKey.slice(0, 7));
+  return ok(res, result, 201);
 }
 export async function updateTransaction(req: Request, res: Response) {
-  return ok(
-    res,
-    await service.updateTransaction(req.account, id(req), updateTransactionSchema.parse(req.body)),
+  const result = await service.updateTransaction(
+    req.account,
+    id(req),
+    updateTransactionSchema.parse(req.body),
   );
+  queueBudgetCheck(req.account, result.dateKey.slice(0, 7));
+  return ok(res, result);
 }
 export async function deleteTransaction(req: Request, res: Response) {
   const tx = await service.ownTransaction(req.account, id(req));
@@ -106,6 +116,9 @@ export async function deleteTransaction(req: Request, res: Response) {
 }
 export async function overview(req: Request, res: Response) {
   return ok(res, await service.overview(req.account, month(req)));
+}
+export async function forecast(req: Request, res: Response) {
+  return ok(res, await monthForecast(req.account, month(req)));
 }
 export async function summary(req: Request, res: Response) {
   const {

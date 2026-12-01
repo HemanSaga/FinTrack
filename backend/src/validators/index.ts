@@ -41,6 +41,7 @@ export const profileSchema = z
     name: z.string().trim().min(2).max(80).optional(),
     currency: z.enum(['INR', 'USD', 'EUR', 'GBP']).optional(),
     timezone: timezone.optional(),
+    emailAlerts: z.boolean().optional(),
   })
   .strict();
 export const passwordSchema = z

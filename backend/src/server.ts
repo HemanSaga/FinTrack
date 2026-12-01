@@ -2,6 +2,7 @@ import { app } from './app.js';
 import { connectDatabase } from './config/database.js';
 import { env } from './config/env.js';
 import mongoose from 'mongoose';
+import { flushBudgetAlerts } from './services/alerts.js';
 
 try {
   await connectDatabase();
@@ -13,7 +14,9 @@ try {
     if (closing) return;
     closing = true;
     server.close(() => {
-      void mongoose.disconnect().then(() => process.exit(0));
+      void flushBudgetAlerts()
+        .then(() => mongoose.disconnect())
+        .then(() => process.exit(0));
     });
     setTimeout(() => process.exit(1), 10_000).unref();
   };

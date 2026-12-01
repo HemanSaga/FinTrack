@@ -16,6 +16,7 @@ const userSchema = new Schema(
     timezone: { type: String, default: 'Asia/Kolkata', required: true },
     sessionVersion: { type: Number, default: 0, required: true, select: false },
     isDemo: { type: Boolean, default: false, required: true },
+    emailAlerts: { type: Boolean, default: true, required: true },
   },
   { timestamps: true },
 );
@@ -72,3 +73,17 @@ transactionSchema.index(
 );
 export type TransactionDocument = HydratedDocument<InferSchemaType<typeof transactionSchema>>;
 export const Transaction = mongoose.model('Transaction', transactionSchema);
+// One row per alert email. The unique index lets concurrent requests claim an alert exactly once;
+// the budget amount is part of the key so raising a budget and exceeding it again alerts again.
+const budgetAlertSchema = new Schema(
+  {
+    userId: { type: objectId, ref: 'User', required: true },
+    monthKey: { type: String, required: true, match: /^\d{4}-(0[1-9]|1[0-2])$/ },
+    scope: { type: String, required: true }, // 'total' or a bucket ID
+    budget: minorAmount,
+    spent: minorAmount,
+  },
+  { timestamps: true },
+);
+budgetAlertSchema.index({ userId: 1, monthKey: 1, scope: 1, budget: 1 }, { unique: true });
+export const BudgetAlert = mongoose.model('BudgetAlert', budgetAlertSchema);

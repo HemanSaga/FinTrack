@@ -24,6 +24,7 @@ export function userDTO(user: UserDocument) {
     currency: user.currency,
     timezone: user.timezone,
     isDemo: user.isDemo,
+    emailAlerts: user.emailAlerts,
   };
 }
 export async function registerAccount(input: z.infer<typeof registerSchema>, isDemo = false) {

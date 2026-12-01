@@ -27,6 +27,8 @@ Default local database: `mongodb://127.0.0.1:27017/fintrack`. To change it, copy
 - Eleven default buckets; custom buckets with icon/color selection; archiving and restoration.
 - Separate monthly budgets that preserve historical amounts, with an all-bucket planner and a reviewable copy of the previous month's plan.
 - Live summary cards, spending distribution, daily and six-month trends, budget comparisons, derived budget warnings and daily spending insights.
+- A month-end spending forecast: a small weekday-aware regression model trained on your own recent history, with a likely range, the chance of going over budget, and "if every day / every week continues like this" comparisons.
+- Budget alert emails to the registered address when the monthly plan or a bucket goes over budget (once per budget, toggle in Settings, SMTP configured via `.env`).
 - Transaction search, bucket/month/date-range filters, sorting and pagination.
 - Monthly reports and CSV download containing the selected month’s actual records; annual report API.
 - Responsive layouts, mobile navigation, keyboard search (`⌘/Ctrl K`), new-expense shortcut (`N`), focus-managed dialogs and reduced-motion support.

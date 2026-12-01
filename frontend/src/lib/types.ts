@@ -6,6 +6,7 @@ export interface User {
   currency: string;
   timezone: string;
   isDemo: boolean;
+  emailAlerts: boolean;
 }
 export interface Bucket {
   id: string;
@@ -54,6 +55,21 @@ export interface Overview {
   trend: { month: string; spent: number; budget: number }[];
   daily: { day: string; spent: number }[];
   recent: Transaction[];
+}
+export interface Forecast {
+  monthKey: string;
+  period: 'past' | 'current' | 'future';
+  method: 'actual' | 'model' | 'pace' | 'none';
+  budget: number;
+  spentToDate: number;
+  predictedTotal: number | null;
+  range: { low: number; high: number } | null;
+  overBudgetChance: number | null;
+  projectedOverBy: number | null;
+  baselines: { dailyPace: number | null; weeklyPace: number | null };
+  trainingDays: number;
+  weekdayPattern: { weekday: string; expected: number }[];
+  path: { day: string; actual: number | null; forecast: number | null }[];
 }
 export interface PageResult<T> {
   items: T[];

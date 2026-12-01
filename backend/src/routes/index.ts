@@ -54,6 +54,7 @@ api.patch('/transactions/:id', finance.updateTransaction);
 api.delete('/transactions/:id', finance.deleteTransaction);
 api.get('/dashboard/overview', finance.overview);
 api.get('/dashboard/summary', finance.summary);
+api.get('/dashboard/forecast', finance.forecast);
 api.get('/dashboard/bucket-breakdown', finance.breakdown);
 api.get('/dashboard/monthly-trends', finance.trends);
 api.get('/dashboard/recent-transactions', finance.recent);

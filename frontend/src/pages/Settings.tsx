@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
-import { UserRound, ShieldCheck, LogOut, Globe, Check, Sun, Info } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { UserRound, ShieldCheck, LogOut, Globe, Check, Sun, Info, BellRing } from 'lucide-react';
 import { PageHeader } from '../components/layout';
 import { Button, FormError, Confirm, useToast } from '../components/ui';
 import { useAuth } from '../lib/context';
-import { send, message } from '../lib/api';
+import { get, send, message } from '../lib/api';
 import { initials } from '../lib/format';
 import type { User } from '../lib/types';
 
@@ -19,6 +20,23 @@ export default function Settings() {
   const [passwordError, setPasswordError] = useState('');
   const [confirm, setConfirm] = useState(false);
   const [logoutBusy, setLogoutBusy] = useState(false);
+  const [alertsBusy, setAlertsBusy] = useState(false);
+  const { data: serverConfig } = useQuery({
+    queryKey: ['auth-config'],
+    queryFn: () => get<{ demoEnabled: boolean; emailDelivery: boolean }>('/auth/config'),
+  });
+  const toggleAlerts = async (emailAlerts: boolean) => {
+    setAlertsBusy(true);
+    try {
+      const result = await send<{ user: User }>('patch', '/auth/profile', { emailAlerts });
+      accept(result.user);
+      toast(emailAlerts ? 'Budget alerts are on.' : 'Budget alerts are off.');
+    } catch (e) {
+      toast(message(e), 'error');
+    } finally {
+      setAlertsBusy(false);
+    }
+  };
   const profile = useForm({
     defaultValues: { name: user!.name, currency: user!.currency, timezone: user!.timezone },
   });
@@ -204,6 +222,39 @@ export default function Settings() {
                 Update password
               </Button>
             </form>
+          </section>
+          <section className="panel settings-panel">
+            <div className="settings-title">
+              <BellRing size={21} />
+              <div>
+                <h2>Budget alerts</h2>
+                <p>A gentle nudge when a budget runs over.</p>
+              </div>
+            </div>
+            <label className="alert-toggle">
+              <input
+                type="checkbox"
+                role="switch"
+                checked={!user!.isDemo && user!.emailAlerts}
+                disabled={alertsBusy || user!.isDemo}
+                onChange={(e) => void toggleAlerts(e.target.checked)}
+              />
+              <span>
+                <strong>Email me when I go over budget</strong>
+                <small>
+                  {user!.isDemo
+                    ? 'Demo workspaces don’t send email. Create an account to receive alerts.'
+                    : `Sent to ${user!.email} once per budget each month — for your monthly plan and each bucket.`}
+                </small>
+              </span>
+            </label>
+            {serverConfig && !serverConfig.emailDelivery && !user!.isDemo && (
+              <p className="inline-note">
+                <Info size={15} />
+                Email delivery isn’t configured on this server yet, so alerts are logged instead of
+                sent.
+              </p>
+            )}
           </section>
           <section className="panel appearance-card">
             <Sun size={22} />

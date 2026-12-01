@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import type { Bucket, Overview, PageResult, Transaction } from './types';
+import type { Bucket, Forecast, Overview, PageResult, Transaction } from './types';
 
 export const http = axios.create({ baseURL: '/api/v1', withCredentials: true, timeout: 15000 });
 export async function get<T>(url: string, params?: Record<string, unknown>): Promise<T> {
@@ -27,6 +27,11 @@ export const useOverview = (month: string) =>
   useQuery({
     queryKey: ['finance', 'overview', month],
     queryFn: () => get<Overview>('/dashboard/overview', { month }),
+  });
+export const useForecast = (month: string) =>
+  useQuery({
+    queryKey: ['finance', 'forecast', month],
+    queryFn: () => get<Forecast>('/dashboard/forecast', { month }),
   });
 export const useBuckets = (month: string) =>
   useQuery({

@@ -29,6 +29,16 @@ export const env = {
   demoEnabled:
     process.env.ENABLE_DEMO === 'true' || (!production && process.env.ENABLE_DEMO !== 'false'),
   trustProxy: Number(process.env.TRUST_PROXY || 0),
+  // Budget alert emails. Without SMTP_HOST, messages are kept in memory and logged in development.
+  mail: {
+    host: process.env.SMTP_HOST || '',
+    port: Number(process.env.SMTP_PORT || 587),
+    secure: process.env.SMTP_SECURE === 'true',
+    user: process.env.SMTP_USER || '',
+    pass: process.env.SMTP_PASS || '',
+    from: process.env.MAIL_FROM || 'FinTrack <no-reply@fintrack.local>',
+  },
+  appUrl: process.env.APP_URL || process.env.CLIENT_ORIGIN || 'http://localhost:5173',
 };
 export const allowedOrigins = new Set([
   env.origin,
