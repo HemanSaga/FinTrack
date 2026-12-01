@@ -5,7 +5,9 @@ import { registerSchema, loginSchema, profileSchema, passwordSchema } from '../v
 import { registerAccount, login, userDTO, changePassword } from '../services/auth.js';
 import { createDemo } from '../services/demo.js';
 import { setSession, clearSession } from '../middleware/security.js';
-import { ApiError } from '../utils/core.js';
+import { queueBudgetCheck } from '../services/alerts.js';
+import { mailConfigured } from '../services/mailer.js';
+import { ApiError, currentMonth } from '../utils/core.js';
 const response = (res: Response, data: unknown, status = 200) =>
   res.status(status).json({ success: true, data });
 export async function register(req: Request, res: Response) {
@@ -29,8 +31,10 @@ export async function me(req: Request, res: Response) {
 }
 export async function profile(req: Request, res: Response) {
   const values = profileSchema.parse(req.body);
+  const enablingAlerts = values.emailAlerts === true && !req.account.emailAlerts;
   Object.assign(req.account, values);
   await req.account.save();
+  if (enablingAlerts) queueBudgetCheck(req.account, currentMonth(req.account.timezone));
   return response(res, { user: userDTO(req.account) });
 }
 export async function password(req: Request, res: Response) {
@@ -50,5 +54,5 @@ export async function demo(_req: Request, res: Response) {
   return response(res, { user: userDTO(user) }, 201);
 }
 export function config(_req: Request, res: Response) {
-  return response(res, { demoEnabled: env.demoEnabled });
+  return response(res, { demoEnabled: env.demoEnabled, emailDelivery: mailConfigured() });
 }

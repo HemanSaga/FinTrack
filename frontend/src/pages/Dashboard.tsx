@@ -11,6 +11,7 @@ import { SummaryCards, BucketCard, TransactionTable } from '../components/financ
 import { SpendingTrend, Breakdown } from '../components/charts';
 import { DashboardHero, GettingStarted, SpendingInsights } from '../components/DashboardStory';
 import { BudgetPlanner } from '../components/BudgetPlanner';
+import { ForecastPanel } from '../components/ForecastPanel';
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -52,6 +53,7 @@ export default function Dashboard() {
       <GettingStarted data={data} onPlan={() => setPlanning(true)} />
       <SummaryCards data={data} />
       <SpendingInsights data={data} />
+      <ForecastPanel month={month} />
       <div className="dashboard-charts">
         <section className="panel trend-panel">
           <div className="panel-heading">

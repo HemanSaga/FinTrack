@@ -858,3 +858,201 @@
     transition: none;
   }
 }
+
+/* Month-end forecast */
+.forecast-panel {
+  margin-top: 19px;
+}
+.forecast-key i {
+  background: transparent;
+  border: 1.5px dashed #7aa86a;
+}
+.forecast-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+  gap: 22px;
+  padding: 18px 24px 22px;
+}
+.forecast-label,
+.weekday-pattern p {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: #8b9584;
+  font-weight: 600;
+}
+.forecast-total {
+  display: block;
+  font-family: 'Manrope Variable', sans-serif;
+  font-size: 30px;
+  letter-spacing: -0.02em;
+  margin-top: 8px;
+  color: var(--primary);
+}
+.forecast-total.over {
+  color: var(--danger);
+}
+.forecast-range {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.forecast-verdict {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--mint);
+  color: #3e6544;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.forecast-verdict.over {
+  background: #faeeec;
+  color: #8f3a35;
+}
+.forecast-scenarios {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.forecast-scenarios li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+}
+.forecast-scenarios li > span {
+  display: grid;
+  place-items: center;
+  height: 28px;
+  width: 28px;
+  border-radius: 9px;
+  background: #f1f5ee;
+  color: #5e8a59;
+}
+.forecast-scenarios small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.forecast-scenarios b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.forecast-visual {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.forecast-chart {
+  height: 200px;
+}
+.weekday-pattern {
+  margin-top: 12px;
+}
+.weekday-pattern > div {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  height: 58px;
+  margin-top: 8px;
+}
+.weekday-pattern span {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+  min-height: 0;
+}
+.weekday-pattern i {
+  width: 100%;
+  max-width: 34px;
+  border-radius: 6px 6px 3px 3px;
+  background: #cfe3c3;
+}
+.weekday-pattern small {
+  font-size: 10px;
+  color: #8b9584;
+}
+@media (max-width: 1023px) {
+  .forecast-body {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 767px) {
+  .forecast-panel {
+    margin-top: 16px;
+  }
+  .forecast-body {
+    padding: 14px 16px 18px;
+  }
+  .forecast-total {
+    font-size: 26px;
+  }
+}
+
+/* Settings: email alert switch */
+.alert-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  cursor: pointer;
+}
+.alert-toggle input {
+  appearance: none;
+  flex: none;
+  width: 38px;
+  height: 22px;
+  margin: 1px 0 0;
+  border-radius: 999px;
+  background: #dfe5db;
+  position: relative;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.alert-toggle input::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px #193b2930;
+  transition: transform 0.2s;
+}
+.alert-toggle input:checked {
+  background: #4f8255;
+}
+.alert-toggle input:checked::after {
+  transform: translateX(16px);
+}
+.alert-toggle input:focus-visible {
+  outline: 2px solid #4f8255;
+  outline-offset: 2px;
+}
+.alert-toggle input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.alert-toggle strong {
+  display: block;
+  font-size: 13px;
+}
+.alert-toggle small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 3px;
+  line-height: 1.5;
+}
+@media (prefers-reduced-motion: reduce) {
+  .alert-toggle input,
+  .alert-toggle input::after {
+    transition: none;
+  }
+}
